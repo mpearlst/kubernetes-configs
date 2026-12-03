@@ -5,7 +5,6 @@ This directory contains the definitions for various PostgreSQL clusters managed 
 ## Defined Clusters
 
 - `authentik-cnpg-cluster.yaml`: PostgreSQL cluster for Authentik.
-- `immich-cnpg-cluster.yaml`: PostgreSQL cluster for Immich.
 - `vaultwarden-cnpg-cluster.yaml`: PostgreSQL cluster for Vaultwarden.
 
 ## Scheduled Backups

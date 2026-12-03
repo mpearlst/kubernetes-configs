@@ -5,8 +5,7 @@
   ],
   "ignorePaths": [
     "archive/**",
-    "funland/talos/**",
-    "funland/cnpg/cnpg-clusters/immich-cnpg-cluster.yaml"
+    "funland/talos/**"
   ],
   "prHourlyLimit": 6,
   "prConcurrentLimit": 10,
