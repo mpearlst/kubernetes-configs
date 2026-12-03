@@ -227,7 +227,6 @@ kubectl get applications -n argocd -o jsonpath='{range .items[*]}{.metadata.name
 | Gateway | gateway | Gateway API Gateway resources (internal/external) |
 | Gateway API CRDs | gateway-api | Gateway API CRD definitions |
 | Grafana | monitoring | Metrics visualization |
-| Immich | immich | Photo/video management |
 | Jellyfin | media | Media server |
 | Longhorn | longhorn-system | Distributed storage |
 | ntfy | ntfy | Push notifications |
@@ -250,11 +249,11 @@ kubectl get applications -n argocd -o jsonpath='{range .items[*]}{.metadata.name
 | `192.168.10.30` | Internal Gateway - routes internal services via HTTPRoute |
 | `192.168.10.31` | External Gateway - routes public-facing services |
 | `192.168.10.35` | AdGuard Home DNS (53/tcp+udp, 853/tcp) |
-| `192.168.11.13` | NFS server for media and the Immich library (outside the cluster) |
+| `192.168.11.13` | NFS server for media (outside the cluster) |
 
 - **CNI:** Cilium with kube-proxy replacement, L2 announcements, and Gateway API enabled
 - **TLS:** a single `*.batlab.io` wildcard certificate (cert-manager, Let's Encrypt DNS-01 via Cloudflare) in the `certificate` namespace, shared by both gateways
-- **Cloudflare Tunnel:** `auth`, `immich` and `ntfy` are also published through the Cloudflare Tunnel ingress controller (`ingress.yaml` in those apps)
+- **Cloudflare Tunnel:** `auth` and `ntfy` are also published through the Cloudflare Tunnel ingress controller (`ingress.yaml` in those apps)
 
 ## Observability Stack
 
@@ -274,7 +273,6 @@ All PostgreSQL clusters are configured with automated backups to Backblaze B2:
 | Database | Backup Path |
 |----------|-------------|
 | authentik-dbc | `s3://batcave-kubernetes/funland/postgres-backups/authentik` |
-| immich-dbc | `s3://batcave-kubernetes/funland/postgres-backups/immich` |
 | vaultwarden-dbc | `s3://batcave-kubernetes/funland/postgres-backups/vaultwarden` |
 
 **Backup Configuration:**
