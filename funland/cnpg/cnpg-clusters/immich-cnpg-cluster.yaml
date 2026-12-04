@@ -18,7 +18,7 @@ spec:
       memory: 384Mi
     limits:
       memory: 1Gi
-  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:16.13-1.1.1
+  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:16.15-1.1.1
   monitoring:
     enablePodMonitor: true
   storage:
