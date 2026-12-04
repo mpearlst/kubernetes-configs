@@ -22,7 +22,7 @@ data:
           add:
             - trash_id: 158188097a58d7687dee647e04af0da3  # [Required] Golden Rule HD
               select:
-                - 47435ece6b99a0b477caf360e79ba0bb  # x265 (HD)
+                # - 47435ece6b99a0b477caf360e79ba0bb  # x265 (HD)
                 # - 9b64dff695c2115facf1b6ea59c9bd07  # x265 (no HDR/DV)
             # - trash_id: d920fd959d220306888f40b6f38e1578  # [Optional] Season Packs
             # - trash_id: 35fb4585dcd9e2a5ac732e4309f5a45a  # [Streaming Services] Asian
@@ -79,7 +79,7 @@ data:
           add:
             - trash_id: f8bf8eab4617f12dfdbd16303d8da245  # [Required] Golden Rule HD
               select:
-                - dc98083864ea246d05a42df0d05f81cc  # x265 (HD)
+                # - dc98083864ea246d05a42df0d05f81cc  # x265 (HD)
                 # - 839bea857ed2c0a8e084f3cbdbd65ecb  # x265 (no HDR/DV)
             # - trash_id: 60f6d50cbd3cfc3e9a8c00e3a30c3114  # [Streaming Services] Anime
             # - trash_id: b22449f789b16a4163b59f1b70cbc580  # [Streaming Services] Asian
