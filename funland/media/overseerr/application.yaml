@@ -1,0 +1,95 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: seerr-application
+  namespace: argocd
+spec:
+  project: default
+  source:
+    # Official Seerr chart (OCI): https://docs.seerr.dev/getting-started/kubernetes/
+    # Image tag follows the chart's appVersion.
+    chart: seerr-chart
+    repoURL: ghcr.io/seerr-team/seerr
+    targetRevision: 3.11.1
+    helm:
+      releaseName: seerr
+      valuesObject:
+        fullnameOverride: seerr
+
+        extraEnv:
+          - name: TZ
+            value: "America/New_York"
+
+        serviceAccount:
+          create: true
+          automount: false
+
+        # Existing config volume is owned by 568:568
+        podSecurityContext:
+          fsGroup: 568
+          fsGroupChangePolicy: OnRootMismatch
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+          readOnlyRootFilesystem: false
+          runAsNonRoot: true
+          privileged: false
+          runAsUser: 568
+          runAsGroup: 568
+          seccompProfile:
+            type: RuntimeDefault
+
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 1000m
+            memory: 1Gi
+
+        probes:
+          livenessProbe:
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+        config:
+          persistence:
+            # Managed in pvc.yaml (not by the chart)
+            existingClaim: overseerr-config
+
+        service:
+          type: ClusterIP
+          port: 5055
+
+        # Not routed through the Authentik proxy outpost: Seerr has its own
+        # login and is explicitly excluded from SSO.
+        route:
+          main:
+            enabled: true
+            parentRefs:
+              - name: internal
+                namespace: gateway
+                sectionName: https
+              - name: external
+                namespace: gateway
+                sectionName: https
+            hostnames:
+              - request.batlab.io
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: media
+  syncPolicy:
+    automated:
+      allowEmpty: true
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

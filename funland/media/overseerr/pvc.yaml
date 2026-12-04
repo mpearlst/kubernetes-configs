@@ -1,0 +1,18 @@
+# Config PVC is kept outside the Helm release (passed to the chart via
+# config.persistence.existingClaim) so the existing Overseerr data survives the
+# move to the chart and can never be pruned by a chart change.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: overseerr-config
+  namespace: media
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: longhorn
+  volumeMode: Filesystem

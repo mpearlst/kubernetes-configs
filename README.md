@@ -231,11 +231,11 @@ kubectl get applications -n argocd -o jsonpath='{range .items[*]}{.metadata.name
 | Longhorn | longhorn-system | Distributed storage |
 | ntfy | ntfy | Push notifications |
 | 1Password Connect | 1password-connect | 1Password Connect server (ESO backend) |
-| Overseerr | media | Media request management UI (Seerr image, exposed as request.batlab.io) |
 | Prometheus | monitoring | Metrics collection + Alertmanager (kube-prometheus-stack) |
 | Prowlarr | media | Indexer manager (SSO via Authentik proxy outpost) |
 | Radarr | media | Movie collection manager (SSO via Authentik proxy outpost) |
 | Recyclarr | media | Syncs TRaSH Guides quality profiles into Radarr/Sonarr |
+| Seerr | media | Media request management UI (seerr-chart Helm chart, exposed as request.batlab.io) |
 | Sonarr | media | TV collection manager (SSO via Authentik proxy outpost) |
 | Vaultwarden | vaultwarden | Bitwarden-compatible password manager |
 
