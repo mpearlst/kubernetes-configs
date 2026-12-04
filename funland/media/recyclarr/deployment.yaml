@@ -41,13 +41,25 @@ spec:
       containers:
         - name: recyclarr
           image: ghcr.io/recyclarr/recyclarr:9
-          # No command/args: the image's default entrypoint runs "Cron Mode",
-          # staying alive and syncing on CRON_SCHEDULE (no separate k8s CronJob needed).
+          # No command/args: the image runs the Recyclarr server, which stays alive
+          # and syncs daily at midnight (TZ) by default (no separate k8s CronJob needed).
           env:
             - name: TZ
               value: "America/New_York"
-            - name: CRON_SCHEDULE
-              value: "@daily"
+            - name: RECYCLARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: recyclarr-secret
+                  key: api_key
+          ports:
+            - name: management
+              containerPort: 7983
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: management
+            initialDelaySeconds: 30
+            periodSeconds: 30
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
