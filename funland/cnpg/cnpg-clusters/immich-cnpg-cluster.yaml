@@ -33,8 +33,8 @@ spec:
     barmanObjectStore:
       destinationPath: "s3://batcave-kubernetes/funland/postgres-backups/immich"
       # A new server name keeps this database's WAL and base backups separate
-      # from the earlier ones (`immich-dbc` and `immich-dbc-restored`).
-      serverName: immich-dbc-fresh
+      # from the earlier ones (`immich-dbc`, `immich-dbc-restored` and `immich-dbc-fresh`).
+      serverName: immich-dbc-fresh2
       endpointURL: "https://s3.us-west-000.backblazeb2.com"
       s3Credentials:
         accessKeyId:
