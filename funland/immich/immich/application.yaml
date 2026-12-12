@@ -66,6 +66,53 @@ spec:
         key: immich-db-credentials
         property: password
 ---
+# Immich system configuration. While IMMICH_CONFIG_FILE is set, the web UI's
+# admin settings are read-only: change them here instead. Anything not listed
+# uses Immich's default.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: immich-config
+  namespace: immich
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: "5m"
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: 1password
+  target:
+    creationPolicy: Owner
+    template:
+      data:
+        immich.json: |-
+          {
+            "oauth": {
+              "enabled": true,
+              "issuerUrl": "https://auth.batlab.io/application/o/immich/.well-known/openid-configuration",
+              "clientId": {{ .client_id | toString | toJson }},
+              "clientSecret": {{ .client_secret | toString | toJson }},
+              "scope": "openid email profile",
+              "signingAlgorithm": "RS256",
+              "buttonText": "Login with Authentik",
+              "autoRegister": true,
+              "autoLaunch": false
+            },
+            "storageTemplate": {
+              "enabled": true,
+              "template": {{ "{{y}}/{{MM}}/{{dd}}/{{filename}}" | toJson }}
+            }
+          }
+  data:
+    - secretKey: client_id
+      remoteRef:
+        key: immich-sso
+        property: immich_client_id
+    - secretKey: client_secret
+      remoteRef:
+        key: immich-sso
+        property: immich_client_secret
+---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -103,6 +150,13 @@ spec:
         # very different footprints. Sized from measured working set.
         server:
           enabled: true
+          persistence:
+            config:
+              type: secret
+              name: immich-config
+              globalMounts:
+                - path: /config
+                  readOnly: true
           controllers:
             main:
               # Matches the owner of the NFS export, so the server does not
@@ -113,6 +167,8 @@ spec:
                   runAsGroup: 568
               containers:
                 main:
+                  env:
+                    IMMICH_CONFIG_FILE: /config/immich.json
                   # Observed working set ~874Mi - the largest workload pod on
                   # the cluster after kube-apiserver.
                   resources:
