@@ -35,6 +35,17 @@ A missing marker (`ENOENT`) usually means the export is empty or the wrong path 
 
 Do not create the markers by hand to get past the check unless you have confirmed the files are present, or accept that they are gone. See [Immich's folder checks](https://docs.immich.app/administration/system-integrity#folder-checks).
 
+## Single sign-on
+
+Sign-in goes through Authentik (`auth.batlab.io`). The provider, application and `immich-users` group come from the blueprint in `funland/authentik/authentik/immich-sso.yaml`. Only members of `immich-users` can sign in, and Immich creates their account on first login. An existing Immich account is linked when the email addresses match. Password login stays enabled.
+
+Immich reads its settings from the `immich-config` secret (`IMMICH_CONFIG_FILE`), so **the admin settings in the web UI are read-only**. Change them in `application.yaml` and restart the server.
+
+Both Immich and Authentik read a 1Password item named `immich-sso`:
+
+- `immich_client_id`
+- `immich_client_secret`
+
 ## Secrets
 
 This application requires a secret named `immich-secret` with the following keys:
