@@ -46,7 +46,9 @@ data:
       - model: authentik_providers_oauth2.oauth2provider
         id: immich-provider
         identifiers:
-          name: immich-oauth-provider
+          # The name Authentik's application wizard gave the original provider,
+          # so the blueprint updates it instead of creating a duplicate.
+          name: Provider for Immich
         attrs:
           authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
           invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
