@@ -1,12 +1,5 @@
 # Immich
 
-> **Archived:** Immich is not deployed. To restore it, follow [the archive instructions](../../../README.md) and also:
->
-> - Move `archive/funland/cnpg/cnpg-clusters/immich-cnpg-cluster.yaml` back to `funland/cnpg/cnpg-clusters/` and list it in that directory's `kustomization.yaml`.
-> - Check its `bootstrap` section before syncing: `initdb` creates an empty database. To keep the old data, configure recovery from the backups in `s3://batcave-kubernetes/funland/postgres-backups/immich`.
-> - Re-add the `immich-daily-backup` entry to `scheduled-backups.yaml`.
-> - Re-add Immich to the root `README.md` and the CNPG READMEs.
-
 This directory contains the manifests for deploying [Immich](https://immich.app/), a self-hosted photo and video backup solution.
 
 ## Helm Chart
