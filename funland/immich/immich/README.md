@@ -57,7 +57,12 @@ This application requires a secret named `immich-secret` with the following keys
 - `DB_PASSWORD`
 - `DB_DATABASE_NAME`
 
-This secret is created using External Secrets, which fetches the values from a 1Password secret named `immich-db-credentials` with the following properties:
+External Secrets creates it from `immich-dbc-app`, the secret CloudNativePG generates in the `postgres` namespace. The `immich-db` SecretStore reads it with the `immich-db-reader` service account, which may `get` that one secret only. The `username` and `password` keys fill the values above.
 
-- `username` (maps to `DB_USERNAME` and parts of `DB_URL`)
-- `password` (maps to `DB_PASSWORD` and parts of `DB_URL`)
+The server reads these as environment variables, so restart it after the password changes (for example after the database is rebuilt):
+
+```sh
+kubectl rollout restart deployment/immich-application-server -n immich
+```
+
+The CNPG manifest still pushes a copy of the credentials to the 1Password item `immich-db-credentials`; Immich no longer reads it.
