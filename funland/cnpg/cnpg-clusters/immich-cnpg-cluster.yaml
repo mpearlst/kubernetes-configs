@@ -32,6 +32,10 @@ spec:
     retentionPolicy: "30d"
     barmanObjectStore:
       destinationPath: "s3://batcave-kubernetes/funland/postgres-backups/immich"
+      # The recovered cluster archives under a new server name so it does not
+      # collide with the WAL/base backups of the previous incarnation
+      # (serverName `immich-dbc`, read via externalClusters below).
+      serverName: immich-dbc-restored
       endpointURL: "https://s3.us-west-000.backblazeb2.com"
       s3Credentials:
         accessKeyId:
@@ -52,19 +56,30 @@ spec:
   postgresql:
     shared_preload_libraries:
       - "vchord.so"
+  # Recover the existing database from the B2 backups of the archived cluster
+  # instead of creating an empty one. After a successful recovery this block is
+  # ignored by CNPG, so it can stay in place.
   bootstrap:
-    initdb:
+    recovery:
+      source: immich-dbc-backup
       database: immich
       owner: immich
-      postInitApplicationSQL:
-        - CREATE EXTENSION IF NOT EXISTS "vchord" CASCADE;
-        - CREATE EXTENSION IF NOT EXISTS "earthdistance" CASCADE;
-        - UPDATE pg_extension SET extowner = (SELECT oid FROM pg_authid WHERE rolname = 'immich') WHERE extname = 'vchord';
-        - UPDATE pg_extension SET extowner = (SELECT oid FROM pg_authid WHERE rolname = 'immich') WHERE extname = 'earthdistance';
-        - "REVOKE ALL ON SCHEMA public FROM PUBLIC;"
-        - "ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM PUBLIC;"
-        - "ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM PUBLIC;"
-        - "ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM PUBLIC;"
+  externalClusters:
+    - name: immich-dbc-backup
+      barmanObjectStore:
+        destinationPath: "s3://batcave-kubernetes/funland/postgres-backups/immich"
+        serverName: immich-dbc
+        endpointURL: "https://s3.us-west-000.backblazeb2.com"
+        s3Credentials:
+          accessKeyId:
+            name: b2-backup-credentials
+            key: ACCESS_KEY_ID
+          secretAccessKey:
+            name: b2-backup-credentials
+            key: ACCESS_SECRET_KEY
+        wal:
+          compression: snappy
+          maxParallel: 2
 ---
 apiVersion: external-secrets.io/v1alpha1
 kind: PushSecret
