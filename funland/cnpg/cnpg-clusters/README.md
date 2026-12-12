@@ -6,7 +6,7 @@ This directory contains the definitions for various PostgreSQL clusters managed 
 
 - `authentik-cnpg-cluster.yaml`: PostgreSQL cluster for Authentik.
 - `vaultwarden-cnpg-cluster.yaml`: PostgreSQL cluster for Vaultwarden.
-- `immich-cnpg-cluster.yaml`: PostgreSQL (VectorChord) cluster for Immich. Bootstraps by recovering from the B2 backups; archives under server name `immich-dbc-restored`.
+- `immich-cnpg-cluster.yaml`: PostgreSQL (VectorChord) cluster for Immich. Bootstraps an empty database; archives under server name `immich-dbc-fresh`.
 
 ## Scheduled Backups
 

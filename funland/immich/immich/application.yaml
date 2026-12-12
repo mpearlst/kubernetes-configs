@@ -105,6 +105,12 @@ spec:
           enabled: true
           controllers:
             main:
+              # Matches the owner of the NFS export, so the server does not
+              # depend on the NAS granting access to root.
+              pod:
+                securityContext:
+                  runAsUser: 568
+                  runAsGroup: 568
               containers:
                 main:
                   # Observed working set ~874Mi - the largest workload pod on

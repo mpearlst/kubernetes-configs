@@ -275,7 +275,7 @@ All PostgreSQL clusters are configured with automated backups to Backblaze B2:
 |----------|-------------|
 | authentik-dbc | `s3://batcave-kubernetes/funland/postgres-backups/authentik` |
 | vaultwarden-dbc | `s3://batcave-kubernetes/funland/postgres-backups/vaultwarden` |
-| immich-dbc | `s3://batcave-kubernetes/funland/postgres-backups/immich` (server `immich-dbc-restored`; older backups under `immich-dbc`) |
+| immich-dbc | `s3://batcave-kubernetes/funland/postgres-backups/immich` (server `immich-dbc-fresh`; older backups under `immich-dbc` and `immich-dbc-restored`) |
 
 **Backup Configuration:**
 - **Retention:** 30 days
