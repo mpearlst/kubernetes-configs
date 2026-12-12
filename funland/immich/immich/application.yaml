@@ -87,6 +87,16 @@ spec:
       data:
         immich.json: |-
           {
+            "job": {
+              "thumbnailGeneration": { "concurrency": 1 },
+              "metadataExtraction": { "concurrency": 2 },
+              "videoConversion": { "concurrency": 1 },
+              "faceDetection": { "concurrency": 1 },
+              "smartSearch": { "concurrency": 1 }
+            },
+            "ffmpeg": {
+              "threads": 2
+            },
             "oauth": {
               "enabled": true,
               "issuerUrl": "https://auth.batlab.io/application/o/immich/.well-known/openid-configuration",
@@ -169,6 +179,15 @@ spec:
                 main:
                   env:
                     IMMICH_CONFIG_FILE: /config/immich.json
+                  # The chart's 1s timeout fails while the server is busy
+                  # processing uploads.
+                  probes:
+                    liveness:
+                      spec:
+                        timeoutSeconds: 5
+                    readiness:
+                      spec:
+                        timeoutSeconds: 5
                   # ~874Mi when idle, but processing uploads (thumbnails,
                   # transcodes) needs far more: it was OOMKilled at 1536Mi.
                   resources:
