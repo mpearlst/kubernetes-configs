@@ -34,6 +34,61 @@ spec:
     requests:
       storage: 50Gi
 ---
+# The database credentials are read straight from the secret CloudNativePG
+# generates in the postgres namespace, using a service account that can read
+# that one secret and nothing else.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: immich-db-reader
+  namespace: immich
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: immich-db-reader
+  namespace: postgres
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["immich-dbc-app"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: immich-db-reader
+  namespace: postgres
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: immich-db-reader
+subjects:
+  - kind: ServiceAccount
+    name: immich-db-reader
+    namespace: immich
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: immich-db
+  namespace: immich
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  provider:
+    kubernetes:
+      remoteNamespace: postgres
+      server:
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: immich-db-reader
+---
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
@@ -42,10 +97,10 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
-  refreshInterval: "5m"
+  refreshInterval: "1m"
   secretStoreRef:
-    kind: ClusterSecretStore
-    name: 1password
+    kind: SecretStore
+    name: immich-db
   target:
     creationPolicy: Owner
     template:
@@ -59,11 +114,11 @@ spec:
   data:
     - secretKey: immich_db_user
       remoteRef:
-        key: immich-db-credentials
+        key: immich-dbc-app
         property: username
     - secretKey: immich_db_password
       remoteRef:
-        key: immich-db-credentials
+        key: immich-dbc-app
         property: password
 ---
 # Immich system configuration. While IMMICH_CONFIG_FILE is set, the web UI's
