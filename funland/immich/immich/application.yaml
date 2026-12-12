@@ -81,6 +81,9 @@ spec:
     repoURL: ghcr.io/immich-app/immich-charts
     targetRevision: 0.13.4
     helm:
+      # The chart's values schema $refs a remote URL (bjw-s common), which Helm 4
+      # refuses to resolve, so manifest generation fails without this.
+      skipSchemaValidation: true
       valuesObject:
         env:
           DB_VECTOR_EXTENSION: "vchord"
