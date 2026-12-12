@@ -169,14 +169,14 @@ spec:
                 main:
                   env:
                     IMMICH_CONFIG_FILE: /config/immich.json
-                  # Observed working set ~874Mi - the largest workload pod on
-                  # the cluster after kube-apiserver.
+                  # ~874Mi when idle, but processing uploads (thumbnails,
+                  # transcodes) needs far more: it was OOMKilled at 1536Mi.
                   resources:
                     requests:
                       cpu: 200m
                       memory: 1024Mi
                     limits:
-                      memory: 1536Mi
+                      memory: 3Gi
           ingress:
             main:
               enabled: false
@@ -186,13 +186,14 @@ spec:
             main:
               containers:
                 main:
-                  # Observed working set ~249Mi.
+                  # ~249Mi when idle, but loading the search and face models
+                  # needs gigabytes: it was OOMKilled at 512Mi.
                   resources:
                     requests:
                       cpu: 100m
-                      memory: 320Mi
+                      memory: 1Gi
                     limits:
-                      memory: 512Mi
+                      memory: 3Gi
         immich:
           persistence:
             library:
