@@ -227,7 +227,6 @@ kubectl get applications -n argocd -o jsonpath='{range .items[*]}{.metadata.name
 | Gateway | gateway | Gateway API Gateway resources (internal/external) |
 | Gateway API CRDs | gateway-api | Gateway API CRD definitions |
 | Grafana | monitoring | Metrics visualization |
-| Immich | immich | Photo and video backup (database: `immich-dbc`) |
 | Jellyfin | media | Media server |
 | Longhorn | longhorn-system | Distributed storage |
 | ntfy | ntfy | Push notifications |
@@ -275,7 +274,6 @@ All PostgreSQL clusters are configured with automated backups to Backblaze B2:
 |----------|-------------|
 | authentik-dbc | `s3://batcave-kubernetes/funland/postgres-backups/authentik` |
 | vaultwarden-dbc | `s3://batcave-kubernetes/funland/postgres-backups/vaultwarden` |
-| immich-dbc | `s3://batcave-kubernetes/funland/postgres-backups/immich` (server `immich-dbc-fresh2`; older backups under `immich-dbc`, `immich-dbc-restored` and `immich-dbc-fresh`) |
 
 **Backup Configuration:**
 - **Retention:** 30 days

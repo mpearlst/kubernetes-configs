@@ -5,5 +5,4 @@ resources:
   - namespace.yaml
   - authentik-cnpg-cluster.yaml
   - vaultwarden-cnpg-cluster.yaml
-  - immich-cnpg-cluster.yaml
   - scheduled-backups.yaml
