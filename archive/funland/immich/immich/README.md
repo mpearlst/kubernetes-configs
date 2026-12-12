@@ -1,5 +1,28 @@
 # Immich
 
+> **Archived:** Immich is not deployed. To restore it, follow [the archive instructions](../../../README.md) and also:
+>
+> - Move `archive/funland/cnpg/cnpg-clusters/immich-cnpg-cluster.yaml` back to `funland/cnpg/cnpg-clusters/` and list it in that directory's `kustomization.yaml`.
+> - Check its `bootstrap` section before syncing: `initdb` creates an empty database. To keep the old data, configure recovery from server `immich-dbc-fresh2` in `s3://batcave-kubernetes/funland/postgres-backups/immich`, and give the new cluster a different `serverName`.
+> - Re-add the `immich-daily-backup` entry to `scheduled-backups.yaml`.
+> - For single sign-on, move `archive/funland/authentik/authentik/immich-sso.yaml` back to `funland/authentik/authentik/`. In that directory's `application.yaml`, re-add `authentik-immich-blueprint` to `blueprints.configMaps`, and add `IMMICH_OAUTH_CLIENT_ID` and `IMMICH_OAUTH_CLIENT_SECRET` to `global.env` (keys `client_id` and `client_secret` of the `immich-sso` secret, both `optional`).
+> - Re-add Immich to the root `README.md` and the CNPG READMEs.
+
+## Removing it from the cluster
+
+The ApplicationSet keeps an app's resources when its directory goes away, so most of Immich keeps running after the archive syncs. The exceptions belong to apps that still exist and prune: the `immich-dbc` database cluster **and its volumes are deleted**, as are its scheduled backup and the Authentik blueprint and `immich-sso` secret. Backups already in B2 are not deleted.
+
+To remove the rest:
+
+```sh
+kubectl delete application immich-application -n argocd
+kubectl delete namespace immich
+kubectl delete pv immich-library-nfs
+kubectl delete role,rolebinding immich-db-reader -n postgres
+```
+
+None of this deletes the photo library on the NFS export. By hand, you can also delete the Immich application, provider and `immich-users` group in Authentik, and the `immich-db-credentials` and `immich-sso` 1Password items (keep `immich-sso` if you plan to restore).
+
 This directory contains the manifests for deploying [Immich](https://immich.app/), a self-hosted photo and video backup solution.
 
 ## Helm Chart

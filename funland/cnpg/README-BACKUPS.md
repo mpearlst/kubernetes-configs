@@ -151,7 +151,7 @@ kubectl get cluster authentik-dbc -n postgres -o jsonpath='{.status.lastSuccessf
 
 ## Scheduled Backups
 
-CNPG performs continuous WAL archiving automatically, and `funland/cnpg/cnpg-clusters/scheduled-backups.yaml` already defines a daily full backup for every cluster (`authentik-daily-backup`, `vaultwarden-daily-backup` and `immich-daily-backup`), applied via `cnpg-clusters/kustomization.yaml`:
+CNPG performs continuous WAL archiving automatically, and `funland/cnpg/cnpg-clusters/scheduled-backups.yaml` already defines a daily full backup for every cluster (`authentik-daily-backup` and `vaultwarden-daily-backup`), applied via `cnpg-clusters/kustomization.yaml`:
 
 ```yaml
 apiVersion: postgresql.cnpg.io/v1
