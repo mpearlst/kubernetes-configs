@@ -264,7 +264,6 @@ kubectl get applications -n argocd -o jsonpath='{range .items[*]}{.metadata.name
 
 ### Alerting
 - Prometheus → Alertmanager → `alertmanager-ntfy-bridge` → ntfy topic `alerts`
-- The `Watchdog` alert is sent to an external dead-man's-switch so a failure of the in-cluster alert path is itself noticed (see `funland/monitoring/prometheus/external-secret-watchdog.yaml`)
 
 ## Database Backups (CloudNativePG)
 

@@ -10,7 +10,7 @@ This deployment uses the `kube-prometheus-stack` Helm chart from the [Prometheus
 
 ## Alerting
 
-Alertmanager is enabled (with a small Longhorn-backed PVC for its state). Alerts route to an `ntfy` receiver; the `Watchdog` heartbeat goes to an external dead-man's-switch instead (see below). The chart's default rules already include `KubeNodeNotReady` and `KubeletDown`, which cover node/kubelet-hang failures.
+Alertmanager is enabled (with a small Longhorn-backed PVC for its state). Alerts route to an `ntfy` receiver; the continuously firing `Watchdog` alert is routed to a `null` receiver. The chart's default rules already include `KubeNodeNotReady` and `KubeletDown`, which cover node/kubelet-hang failures.
 
 Alertmanager's webhook receiver posts its own JSON schema, which ntfy can't render directly, so the receiver points at `funland/monitoring/alertmanager-ntfy-bridge` (see that directory's README for the one-time ntfy token setup) rather than ntfy itself.
 
@@ -42,17 +42,3 @@ Fix: requests (and, where safe, memory limits) were set across every chart-deplo
 **Resilience changes:** Prometheus, Alertmanager, kube-state-metrics and the ntfy bridge now carry soft anti-affinity so the alert path is not co-located on one node — previously Prometheus, kube-state-metrics and the bridge all ran on worker2, the node that kept dying. Prometheus also gained a Longhorn PVC and 30d retention; it was on an `emptyDir`, so every restart destroyed the evidence and re-fired every alert at once.
 
 `metrics-server` was briefly restored for this, but is archived again (`archive/kube-system/metrics-server/`). `kubectl top` is the fastest way to spot a requests-vs-usage gap like this one, so restore it if you need that.
-
-## Dead-man's-switch (Watchdog)
-
-The entire alert path is in-cluster and single-replica (Prometheus → Alertmanager → bridge → ntfy), so a failure of the path itself produces silence rather than a notification. `Watchdog` fires continuously by design and is posted to an **external** heartbeat service, which alarms when the pings stop.
-
-The ping URL is a capability secret and this repository is public, so it lives in 1Password and is mounted via `external-secret-watchdog.yaml`.
-
-**Bootstrap — do this before syncing this app**, otherwise the Alertmanager pod stays in `ContainerCreating` waiting for the secret:
-
-1. Create a check at an external heartbeat service (healthchecks.io, Dead Man's Snitch, or a self-hosted endpoint **outside** this cluster). Period ~10m, grace ~20m — `Watchdog` repeats every 5m.
-2. Create a 1Password item `alertmanager-watchdog` in the same vault as the other cluster secrets, with a property `url` holding the ping URL.
-3. Sync, then confirm the heartbeat service shows "up".
-
-To verify it actually works, scale the ntfy bridge to 0 and confirm the external service alarms.

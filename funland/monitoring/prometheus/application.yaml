@@ -74,12 +74,6 @@ spec:
                           - key: app.kubernetes.io/name
                             operator: In
                             values: ["prometheus", "kube-state-metrics"]
-            # Mounted at /etc/alertmanager/secrets/alertmanager-watchdog/url.
-            # PREREQUISITE: the 1Password item backing this secret must exist
-            # before this app syncs, otherwise the pod stays in
-            # ContainerCreating. See this app README for the bootstrap steps.
-            secrets:
-              - alertmanager-watchdog
           config:
             global:
               resolve_timeout: 5m
@@ -123,17 +117,11 @@ spec:
               repeat_interval: 12h
               receiver: 'ntfy'
               routes:
-                # Dead-man's-switch. The whole alert path (Prometheus ->
-                # Alertmanager -> bridge -> ntfy) is in-cluster and
-                # single-replica, so its own failure is otherwise silent.
-                # Watchdog fires continuously by design; an external heartbeat
-                # service alarms when these stop arriving.
-                - receiver: 'deadmansswitch'
+                # Watchdog fires continuously by design; route it to a no-op
+                # receiver so it does not fall through to ntfy.
+                - receiver: 'null'
                   matchers:
                     - alertname = "Watchdog"
-                  group_wait: 0s
-                  group_interval: 5m
-                  repeat_interval: 5m
                 # Node-level failures: notify fast, then stay quiet. Without a
                 # dedicated route these inherited the 5m group_interval and
                 # re-notified for the whole duration of an outage.
@@ -149,10 +137,7 @@ spec:
                 webhook_configs:
                   - url: http://alertmanager-ntfy-bridge.monitoring.svc.cluster.local:8000/hook
                     send_resolved: true
-              - name: 'deadmansswitch'
-                webhook_configs:
-                  - url_file: /etc/alertmanager/secrets/alertmanager-watchdog/url
-                    send_resolved: false
+              - name: 'null'
 
         prometheus:
           prometheusSpec:

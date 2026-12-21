@@ -6,7 +6,7 @@ This directory contains the manifests for deploying [alertmanager-ntfy](https://
 
 Alertmanager's built-in `webhook_configs` receiver posts its own internal JSON schema — pointing it directly at ntfy's publish endpoint produces an unreadable raw-JSON push. This bridge sits in between, in-cluster only (ClusterIP, no ingress), and reformats each alert into a readable ntfy notification (title, description, click-through link to the Prometheus alert).
 
-It's the notification path for `funland/monitoring/prometheus`'s Alertmanager (`alertmanager.config.receivers` in that app's `application.yaml` routes everything except the `Watchdog` heartbeat alert to this bridge) and pushes to the `alerts` topic on the `ntfy` deployment (`funland/ntfy/ntfy`).
+It's the notification path for `funland/monitoring/prometheus`'s Alertmanager (`alertmanager.config.receivers` in that app's `application.yaml` routes everything except the `Watchdog` alert to this bridge) and pushes to the `alerts` topic on the `ntfy` deployment (`funland/ntfy/ntfy`).
 
 ## Dependencies
 
